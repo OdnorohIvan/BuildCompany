@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a4038">
+  <title>Контур — будівельна компанія</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="#projects" aria-label="Контур, до реєстру об’єктів"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>КОНТУР<small>БУДІВЕЛЬНА КОМПАНІЯ</small></span></a>
+    <nav aria-label="Головна навігація"><a href="#projects" id="nav-projects">Об’єкти</a><a href="#catalogs" id="nav-catalogs">Довідники</a></nav>
+  </div></header>
+  <main id="main" class="wrap" aria-busy="true"><p>Завантаження реєстру…</p></main>
+  <div id="message" class="toast" role="status" hidden></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"><form id="edit-form">
+    <div class="dialog-head"><h2 id="dialog-title"></h2><button type="button" class="icon" data-action="close" aria-label="Закрити">×</button></div>
+    <div id="fields" class="fields"></div><p id="form-error" role="alert" class="error" hidden></p>
+    <div class="dialog-foot"><button type="button" class="secondary" data-action="close">Скасувати</button><button id="save" class="primary" type="submit">Зберегти</button></div>
+  </form></dialog>
+</body>
+</html>

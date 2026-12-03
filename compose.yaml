@@ -1,0 +1,43 @@
+name: kontur-course
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: construction
+      POSTGRES_USER: builder_admin
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:-kontur_admin_demo}
+      APP_DB_PASSWORD: ${DB_APP_PASSWORD:-kontur_web_demo}
+    ports:
+      - "127.0.0.1:${DB_PORT:-55432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./database/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - ./database/03_login.sh:/docker-entrypoint-initdb.d/03_login.sh:ro
+      - ./database/queries.sql:/course/queries.sql:ro
+      - ./database/checks.sql:/course/checks.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "builder_admin", "-d", "construction"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: construction
+      PGUSER: build_web
+      PGPASSWORD: ${DB_APP_PASSWORD:-kontur_web_demo}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+volumes:
+  pgdata:

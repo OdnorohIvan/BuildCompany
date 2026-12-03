@@ -1,0 +1,64 @@
+Project Kontur {
+  database_type: 'PostgreSQL'
+  Note: 'Таблиці і зв’язки. Тригери, подання й повні обмеження містяться в 01_schema.sql.'
+}
+Table customers {
+  id integer [pk, increment]
+  name varchar(120) [not null]
+  phone varchar(32) [not null]
+}
+Table crews {
+  id integer [pk, increment]
+  name varchar(80) [unique, not null]
+  specialty varchar(100) [not null]
+}
+Table materials {
+  id integer [pk, increment]
+  name varchar(100) [unique, not null]
+  unit varchar(12) [not null]
+}
+Table projects {
+  id integer [pk, increment]
+  contract_no varchar(32) [unique, not null]
+  title varchar(140) [not null]
+  address varchar(200) [not null]
+  customer_id integer [not null]
+  start_date date [not null]
+  due_date date [not null]
+  contract_value numeric(12,2) [not null]
+}
+Table stages {
+  id integer [pk, increment]
+  project_id integer [not null]
+  position integer [not null]
+  title varchar(120) [not null]
+  crew_id integer [not null]
+  due_on date [not null]
+  indexes { (project_id, position) [unique] }
+}
+Table stage_materials {
+  stage_id integer [not null]
+  material_id integer [not null]
+  quantity numeric(10,3) [not null]
+  unit_cost numeric(12,2) [not null]
+  indexes { (stage_id, material_id) [pk] }
+}
+Table payments {
+  id integer [pk, increment]
+  project_id integer [not null]
+  receipt_no varchar(40) [unique, not null]
+  paid_on date [not null]
+  amount numeric(12,2) [not null]
+}
+Table acceptance_acts {
+  stage_id integer [pk]
+  act_no varchar(40) [unique, not null]
+  signed_on date [not null]
+}
+Ref: projects.customer_id > customers.id [delete: restrict]
+Ref: stages.project_id > projects.id [delete: restrict]
+Ref: stages.crew_id > crews.id [delete: restrict]
+Ref: stage_materials.stage_id > stages.id [delete: cascade]
+Ref: stage_materials.material_id > materials.id [delete: restrict]
+Ref: payments.project_id > projects.id [delete: restrict]
+Ref: stages.id - acceptance_acts.stage_id [delete: restrict]
